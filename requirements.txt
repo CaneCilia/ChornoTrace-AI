@@ -1,0 +1,11 @@
+torch
+torchvision
+transformers
+opencv-python
+numpy
+scipy
+gradio
+matplotlib
+scikit-image
+diffusers
+accelerate
