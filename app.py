@@ -16,7 +16,7 @@ temp_analyzer = TemporalAnalyzer()
 fusion_layer = FusionLayer()
 
 
-def process_media(file, progress=gr.Progress(track_tqdm=True)):
+def process_media(file):
     logs = []
 
     def log(msg):
@@ -24,7 +24,8 @@ def process_media(file, progress=gr.Progress(track_tqdm=True)):
         return "\n".join(logs)
 
     if file is None:
-        return "Please upload a file.", "0%", "", "⚠️ No file uploaded."
+        yield "Please upload a file.", "0%", "", "⚠️ No file uploaded."
+        return
 
     # Gradio 4+ returns file path as a plain string
     file_path = file if isinstance(file, str) else file.name
@@ -85,10 +86,10 @@ def process_media(file, progress=gr.Progress(track_tqdm=True)):
 
         image = cv2.imread(file_path)
         if image is None:
-            yield "Error", "0%", "", log("❌ Failed to load image. Unsupported format or corrupt file.")
+            yield "Error", "0%", "", log("❌ Failed to load image. Unsupported or corrupt file.")
             return
 
-        status = log(f"   → Image loaded: {image.shape[1]}×{image.shape[0]} px")
+        status = log(f"   → Loaded: {image.shape[1]}×{image.shape[0]} px")
         yield "Analyzing...", "—", "", status
 
         status = log("🔢 [2/4] Running Frequency Analysis (DCT/FFT)...")
@@ -114,39 +115,36 @@ def process_media(file, progress=gr.Progress(track_tqdm=True)):
             'frequency': f_score, 'noise': n_score, 'reconstruction': r_score
         })
 
-    label = "🤖 AI GENERATED" if final_score > fusion_layer.threshold else "✅ REAL / AUTHENTIC"
+    label = "AI GENERATED" if final_score > fusion_layer.threshold else "REAL / AUTHENTIC"
     confidence = f"{final_score * 100:.2f}%"
 
-    status = log(f"\n{'='*40}")
-    status = log(f"🏁 RESULT  : {label}")
-    status = log(f"📈 SCORE   : {confidence}")
-    status = log(f"{'='*40}")
+    log(f"\n{'='*38}")
+    log(f"🏁 RESULT  : {label}")
+    log(f"📈 SCORE   : {confidence}")
+    log(f"{'='*38}")
     yield label, confidence, explanation, "\n".join(logs)
 
 
-# ── Gradio UI ────────────────────────────────────────────────────────────────
-with gr.Blocks(title="ChronoTrace AI — Detection System", theme=gr.themes.Soft()) as demo:
-
-    gr.Markdown("""
-# 🔍 ChronoTrace AI
-### AI-Generated Media Detection via Intrinsic Mathematical Fingerprints
-""")
+# ── Gradio UI (original default theme) ───────────────────────────────────────
+with gr.Blocks(title="ChronoTrace_AI: Detection System") as demo:
+    gr.Markdown("# ChronoTrace_AI")
+    gr.Markdown("Detecting AI-generated media using intrinsic mathematical fingerprints.")
 
     with gr.Row():
-        with gr.Column(scale=1):
-            input_file = gr.File(label="📁 Upload Image or Video")
-            submit_btn = gr.Button("🔬 Analyze Media", variant="primary", size="lg")
+        with gr.Column():
+            input_file = gr.File(label="Upload Image or Video")
+            submit_btn = gr.Button("Analyze Media", variant="primary")
 
-        with gr.Column(scale=1):
-            output_label = gr.Textbox(label="🎯 Detection Result", interactive=False)
-            output_confidence = gr.Textbox(label="📈 AI Confidence Score", interactive=False)
-            output_explanation = gr.Textbox(label="🔎 Artifact Explanation", interactive=False, lines=3)
+        with gr.Column():
+            output_label = gr.Textbox(label="Detection Result")
+            output_confidence = gr.Textbox(label="AI Confidence Score")
+            output_explanation = gr.Textbox(label="Artifact Explanation", lines=3)
 
-    gr.Markdown("### 📋 Analysis Log")
+    gr.Markdown("### Analysis Log")
     output_log = gr.Textbox(
         label="Live Status",
         interactive=False,
-        lines=16,
+        lines=14,
         max_lines=30,
     )
 
@@ -154,6 +152,11 @@ with gr.Blocks(title="ChronoTrace AI — Detection System", theme=gr.themes.Soft
         fn=process_media,
         inputs=input_file,
         outputs=[output_label, output_confidence, output_explanation, output_log],
+    )
+
+    gr.Examples(
+        examples=[],
+        inputs=input_file,
     )
 
 if __name__ == "__main__":
