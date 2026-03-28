@@ -1,0 +1,82 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Distribution / Packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# PyInstaller
+*.spec
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Environment Variables
+.env
+.env.*
+
+# IDE & Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Model Weights & Large Files
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+models/
+checkpoints/
+
+# HuggingFace Cache
+~/.cache/huggingface/
+.cache/
+
+# Data & Outputs
+data/raw/
+data/processed/
+outputs/
+results/
+*.csv
+*.json
+*.pkl
+
+# Logs
+logs/
+*.log
+runs/
+
+# Gradio Temp Files
+gradio_cached_examples/
+flagged/
+
+# Test Artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Compiled Extensions
+*.so
+*.dylib
