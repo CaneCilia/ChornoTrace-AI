@@ -2,21 +2,28 @@ import numpy as np
 
 class FusionLayer:
     def __init__(self):
-        # Weights for different signals (can be learned, but starting with heuristics)
+        # Weights for different signals
         self.weights = {
             'frequency': 0.25,
             'noise': 0.20,
             'reconstruction': 0.35,
-            'temporal': 0.20  # Only for video
+            'temporal': 0.20,   # Only for video
         }
-        # Threshold for classification
-        self.threshold = 0.65
+        # Classification threshold (0.50 = balanced, lower = more sensitive to AI)
+        self.threshold = 0.50
 
     def _normalize_scores(self, frequency_score, noise_score, reconstruction_score, temporal_score=None):
-        """Return normalized [0,1] per-module AI-likelihood scores."""
+        """
+        Normalize raw analyzer outputs to [0, 1] where HIGH = more AI-like.
+
+        frequency_score : composite [0, 100] from FrequencyAnalyzer (HIGH=AI)
+        noise_score     : composite [0,   1] from NoiseAnalyzer      (HIGH=AI)
+        reconstruction_score: DIRE [0, 1] from ReconstructionAnalyzer (LOW=AI, so invert)
+        temporal_score  : TCS [0..∞] from TemporalAnalyzer            (HIGH=AI)
+        """
         s_freq  = float(np.clip(frequency_score / 100.0, 0, 1))
-        s_noise = float(1.0 - noise_score)
-        s_recon = float(1.0 - np.clip(reconstruction_score * 10.0, 0, 1))
+        s_noise = float(np.clip(noise_score, 0, 1))                      # already high=AI
+        s_recon = float(1.0 - np.clip(reconstruction_score * 10.0, 0, 1))  # invert: low DIRE = AI
         s_temp  = float(np.clip(temporal_score / 10.0, 0, 1)) if temporal_score is not None else None
         return s_freq, s_noise, s_recon, s_temp
 
@@ -85,14 +92,26 @@ class FusionLayer:
         }
 
     def get_explanation(self, scores):
+        """
+        scores dict uses RAW analyzer outputs (not normalized).
+        Thresholds are tuned to the new analyzers.
+        """
         explanations = []
-        if scores.get('frequency', 0) > 0.5:
-            explanations.append("Unnatural frequency artifacts detected (checkerboard patterns).")
-        if scores.get('noise', 1) < 0.4:
-            explanations.append("Synthetic noise distribution identified (Noise Consistency Index).")
-        if scores.get('reconstruction', 1) < 0.05:
-            explanations.append("Image is highly consistent with diffusion model reconstruction (DIRE).")
+        # frequency_score raw is [0,100]; normalize for comparison
+        f_norm = scores.get('frequency', 0) / 100.0
+        if f_norm > 0.35:
+            explanations.append(
+                f"Anomalous spectral energy distribution detected (frequency score {f_norm:.2f}).")
+        # noise is now high=AI directly
+        if scores.get('noise', 0) > 0.35:
+            explanations.append(
+                f"Unnaturally uniform noise pattern detected (NCI {scores['noise']:.2f}).")
+        # reconstruction raw DIRE is low=AI
+        if scores.get('reconstruction', 1) < 0.10:
+            explanations.append(
+                f"Low reconstruction error — consistent with generative model output (DIRE {scores['reconstruction']:.4f}).")
         if scores.get('temporal') is not None and scores['temporal'] > 0.5:
-            explanations.append("Temporal inconsistencies/jitter detected in video frames.")
+            explanations.append("Temporal inconsistencies detected in video latent trajectory.")
 
         return " ".join(explanations) if explanations else "No significant AI artifacts detected."
+
