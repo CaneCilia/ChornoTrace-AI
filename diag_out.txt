@@ -1,0 +1,9 @@
+f_score (raw freq)  : 0.000000
+n_score (raw NCI)   : 0.000000
+r_score (raw DIRE)  : 0.008099
+Normalized s_freq   : 0.0
+Normalized s_noise  : 1.0
+Normalized s_recon  : 0.919
+TOTAL score         : 0.652069
+Threshold           : 0.65
+Result: AI GENERATED
