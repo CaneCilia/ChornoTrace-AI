@@ -4,12 +4,12 @@ class FusionLayer:
     def __init__(self):
         # Weights for different signals
         self.weights = {
-            'frequency': 0.25,
-            'noise': 0.20,
-            'reconstruction': 0.35,
+            'frequency': 0.15,
+            'noise': 0.15,
+            'reconstruction': 0.50,
             'temporal': 0.20,   # Only for video
         }
-        # Classification threshold (0.50 = balanced, lower = more sensitive to AI)
+        # Classification threshold (0.50 = balanced)
         self.threshold = 0.50
 
     def _normalize_scores(self, frequency_score, noise_score, reconstruction_score, temporal_score=None):
@@ -23,7 +23,8 @@ class FusionLayer:
         """
         s_freq  = float(np.clip(frequency_score / 100.0, 0, 1))
         s_noise = float(np.clip(noise_score, 0, 1))                      # already high=AI
-        s_recon = float(1.0 - np.clip(reconstruction_score * 10.0, 0, 1))  # invert: low DIRE = AI
+        # Follow projectplan.md requirements: low DIRE reconstruction error => high AI-likelihood.
+        s_recon = float(1.0 - np.clip(reconstruction_score, 0, 1))
         s_temp  = float(np.clip(temporal_score / 10.0, 0, 1)) if temporal_score is not None else None
         return s_freq, s_noise, s_recon, s_temp
 
@@ -107,7 +108,7 @@ class FusionLayer:
             explanations.append(
                 f"Unnaturally uniform noise pattern detected (NCI {scores['noise']:.2f}).")
         # reconstruction raw DIRE is low=AI
-        if scores.get('reconstruction', 1) < 0.10:
+        if scores.get('reconstruction', 1) < 0.50:
             explanations.append(
                 f"Low reconstruction error — consistent with generative model output (DIRE {scores['reconstruction']:.4f}).")
         if scores.get('temporal') is not None and scores['temporal'] > 0.5:

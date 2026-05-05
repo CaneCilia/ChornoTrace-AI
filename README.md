@@ -13,6 +13,8 @@
 
 ChronoTrace_AI is a multi-domain detection system that analyzes media at the **mathematical level** — targeting the hidden statistical fingerprints left behind by GANs and diffusion models. Unlike approaches that rely purely on pre-trained classifiers, this framework is designed to remain robust as generative AI continues to evolve.
 
+> This implementation follows the requirements and feature design described in `projectplan.md`, including NCI, DIRE-inspired reconstruction, frequency forensics, and TCS video analysis.
+
 ---
 
 ## 🧠 Detection Techniques
@@ -120,7 +122,13 @@ Open your browser at **http://localhost:7860** and upload any image or video fil
 
 ---
 
-## 🔬 Research Background
+## � Documentation
+
+For a full usage guide and explanation of how the detection score is scaled and classified, see `docs/guide.md`.
+
+---
+
+## �🔬 Research Background
 
 This project is inspired by and extends:
 - **DIRE** — *Wang et al., "DIRE for Diffusion-Generated Image Detection", ICCV 2023*

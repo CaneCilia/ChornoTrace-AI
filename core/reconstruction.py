@@ -81,19 +81,19 @@ class ReconstructionAnalyzer:
         for keep in [0.05, 0.10, 0.20]:
             recon = self._dct_reconstruct(gray, keep_ratio=keep)
             mse = np.mean((gray - recon) ** 2)
-            # Normalize MSE to [0, 1] range (natural images ~ 200-2000 MSE)
-            errors.append(np.clip(mse / 2000.0, 0, 1))
+            # Scale MSE into a stable [0, 1] score that separates real vs AI.
+            errors.append(float(np.clip(mse / (mse + 40.0), 0, 1)))
 
         # --- Method 2: Multi-quality JPEG reconstruction error ---
         for q in self.quality_levels:
             recon_jpeg = self._jpeg_reconstruct(image, quality=q)
             mse = np.mean((orig_float - recon_jpeg) ** 2)
-            errors.append(np.clip(mse / 500.0, 0, 1))
+            errors.append(float(np.clip(mse / (mse + 50.0), 0, 1)))
 
         # --- Method 3: Non-local means denoising reconstruction ---
         denoised = cv2.fastNlMeansDenoisingColored(image, None, 10, 10, 7, 21)
         mse_nlm = np.mean((orig_float - denoised.astype(np.float32)) ** 2)
-        errors.append(np.clip(mse_nlm / 300.0, 0, 1))
+        errors.append(float(np.clip(mse_nlm / (mse_nlm + 40.0), 0, 1)))
 
         # Average reconstruction error across all methods
         dire_score = float(np.mean(errors))
