@@ -269,6 +269,18 @@ with gr.Blocks(title="ChronoTrace AI: Detection System") as demo:
 
             # ── Log + Score breakdown ─────────────────────────────────────────────────
             gr.Markdown("### 📊 Analysis")
+            
+            # Score scale legend
+            gr.Markdown("""
+| Score Range | Classification |
+|-------------|----------------|
+| 0.00–0.25 | ✅ Strong REAL / AUTHENTIC |
+| 0.25–0.50 | ✅ Leaning REAL |
+| **0.50** | ⚖️ **Decision Boundary** |
+| 0.50–0.75 | 🤖 Leaning AI GENERATED |
+| 0.75–1.00 | 🤖 Strong AI GENERATED |
+            """)
+            
             with gr.Row():
                 with gr.Column(scale=1):
                     gr.Markdown("**Live Analysis Log**")

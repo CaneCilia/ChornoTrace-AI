@@ -122,6 +122,16 @@ Open your browser at **http://localhost:7860** and upload any image or video fil
 
 ---
 
+## Result
+
+![ChronoTrace Interface](docs/images/overview.png)
+
+![Live Analysis Result](docs/images/result-1.png)
+
+![Detection Result](docs/images/result-2.png)
+
+---
+
 ## � Documentation
 
 For a full usage guide and explanation of how the detection score is scaled and classified, see `docs/guide.md`.

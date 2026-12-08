@@ -72,7 +72,8 @@ class NoiseAnalyzer:
 
         # Real photos: high cv (non-uniform noise).  AI: low cv.
         # Typical real photos: cv ~ 1-5;  AI: cv ~ 0.1-0.5
-        lvu = float(np.clip(1.0 - cv / 3.0, 0, 1))
+        # Boost AI detection: be more aggressive on uniform noise
+        lvu = float(np.clip(1.0 - cv / 2.5, 0, 1))
         return lvu
 
     # ------------------------------------------------------------------ signal 2

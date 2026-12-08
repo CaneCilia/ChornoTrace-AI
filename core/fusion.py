@@ -2,15 +2,15 @@ import numpy as np
 
 class FusionLayer:
     def __init__(self):
-        # Weights for different signals
+        # Weights for different signals (reconstruction is the strongest AI fingerprint)
         self.weights = {
-            'frequency': 0.15,
-            'noise': 0.15,
-            'reconstruction': 0.50,
-            'temporal': 0.20,   # Only for video
+            'frequency': 0.10,
+            'noise': 0.25,
+            'reconstruction': 0.55,  # Boosted: DIRE is the most reliable AI signal
+            'temporal': 0.10,   # Only for video
         }
-        # Classification threshold (0.50 = balanced)
-        self.threshold = 0.50
+        # Classification threshold (0.45 = more sensitive to AI detection)
+        self.threshold = 0.45
 
     def _normalize_scores(self, frequency_score, noise_score, reconstruction_score, temporal_score=None):
         """
